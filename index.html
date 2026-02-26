@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pluglist — Figmaプラグイン管理</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🔌</div>
+    <span class="logo-word">Plug<span>list</span></span>
+    <span class="logo-tag">for Figma</span>
+  </div>
+  <div class="header-right">
+    <span class="total-pill" id="totalCount">0 plugins</span>
+    <button class="btn-primary" onclick="openAddModal()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      プラグインを追加
+    </button>
+  </div>
+</header>
+
+<div class="app-body">
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-heading">表示</div>
+      <div class="nav-item active" id="nav-all" onclick="selectCat('all')">
+        <div class="nav-left"><span>すべて</span></div>
+        <span class="nav-count" id="count-all">0</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-heading">カテゴリ</div>
+      <div id="catNavList"></div>
+    </div>
+
+    <hr class="sidebar-divider">
+
+    <button class="btn-add-cat" onclick="openCatModal()">
+      <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      カテゴリを追加・管理
+    </button>
+  </aside>
+
+  <main>
+    <div class="main-bar">
+      <h2 class="main-title" id="mainTitle">すべての<em>プラグイン</em></h2>
+      <div class="search-wrap">
+        <svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="名前・メモで検索..." oninput="render()">
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <select class="sort-select" id="sortSelect" onchange="render()">
+          <option value="date-desc">登録日 新しい順</option>
+          <option value="date-asc">登録日 古い順</option>
+          <option value="name-asc">名前順</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div id="pluginGrid" class="plugin-grid"></div>
+  </main>
+</div>
+
+<!-- ── Bottom Nav（スマホ） ── -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bottom-nav-item active" id="bnav-all" onclick="selectCat('all')">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    すべて
+  </button>
+  <button class="bottom-nav-item" id="bnav-cats" onclick="toggleMobileCats()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    カテゴリ
+  </button>
+  <button class="bottom-nav-item" onclick="openAddModal()">
+    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--accent)" stroke="none"/><path d="M12 8v8M8 12h8" stroke="white"/></svg>
+    追加
+  </button>
+  <button class="bottom-nav-item" id="bnav-search" onclick="focusMobileSearch()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    検索
+  </button>
+  <button class="bottom-nav-item" id="bnav-sort" onclick="toggleMobileSort()">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+    並び替え
+  </button>
+</nav>
+
+<!-- ── モバイルカテゴリシート ── -->
+<div class="overlay" id="mobileCatSheet">
+  <div class="modal" style="width:100%">
+    <div class="modal-header">
+      <div class="modal-title">カテゴリ</div>
+      <button class="modal-close" onclick="closeModal('mobileCatSheet')">✕</button>
+    </div>
+    <div id="mobileCatList"></div>
+  </div>
+</div>
+
+<!-- ── Add/Edit Plugin Modal ── -->
+<div class="overlay" id="pluginModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">プラグインを追加</div>
+      <button class="modal-close" onclick="closeModal('pluginModal')">✕</button>
+    </div>
+
+    <div class="form-row">
+      <div class="form-label">アイコン</div>
+      <div class="emoji-grid" id="emojiGrid"></div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-label">プラグイン名 <span style="color:#ef4444">*</span></div>
+      <input type="text" id="fName" placeholder="例: Auto Layout Helper">
+    </div>
+
+    <div class="form-row">
+      <div class="form-label">カテゴリ</div>
+      <select id="fCat"></select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-label">コミュニティURL</div>
+      <input type="text" id="fUrl" placeholder="https://www.figma.com/community/plugin/...">
+    </div>
+
+    <div class="form-row">
+      <div class="form-label">タグ <span style="color:var(--ink4);font-weight:400">（スペース区切り　例: 背景消す 圧縮 書き出し）</span></div>
+      <input type="text" id="fTags" placeholder="背景消す ノイズ png圧縮">
+    </div>
+
+    <div class="form-row">
+      <div class="form-label">メモ</div>
+      <textarea id="fMemo" placeholder="使い方・ショートカット・注意点など...&#10;何でも書いておこう"></textarea>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('pluginModal')">キャンセル</button>
+      <button class="btn-dark" onclick="savePlugin()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Category Modal ── -->
+<div class="overlay" id="catModal">
+  <div class="modal" style="width:400px">
+    <div class="modal-header">
+      <div class="modal-title">カテゴリ管理</div>
+      <button class="modal-close" onclick="closeModal('catModal')">✕</button>
+    </div>
+
+    <div id="catManageList"></div>
+
+    <hr style="border:none;border-top:1px solid var(--border)">
+
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:-10px">新規カテゴリ</div>
+
+    <div class="form-row">
+      <div class="form-label">カテゴリ名 <span style="color:#ef4444">*</span></div>
+      <input type="text" id="newCatName" placeholder="例: アニメーション">
+    </div>
+
+    <div class="form-row">
+      <div class="form-label">カラー</div>
+      <div class="color-grid" id="colorGrid"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeModal('catModal')">閉じる</button>
+      <button class="btn-dark" onclick="addCat()">カテゴリを追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+<script src="js/script.js"></script>
+</body>
+</html>
